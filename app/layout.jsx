@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./storefront.css";
 
 export const metadata = {
   title: "AgriFresh — Fresh produce from Leyte farms",

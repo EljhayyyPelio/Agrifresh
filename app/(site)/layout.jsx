@@ -1,4 +1,5 @@
 import { SiteFooter, SiteHeader } from "../site-chrome";
+import { ToastProvider } from "../toast";
 import { currentUser } from "@/lib/auth";
 import { cartFor } from "@/lib/cart";
 
@@ -9,9 +10,11 @@ export default async function SiteLayout({ children }) {
 
   return (
     <div className="app-page">
-      <SiteHeader user={user} cartCount={cart?.items.length ?? 0} />
-      {children}
-      <SiteFooter user={user} />
+      <ToastProvider>
+        <SiteHeader user={user} cartCount={cart?.items.length ?? 0} />
+        {children}
+        <SiteFooter user={user} />
+      </ToastProvider>
     </div>
   );
 }

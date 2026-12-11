@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { money, toCents } from "@/lib/money";
 
 // S4. The cart is farm-grouped because one farm becomes one leg with its own status and total.
 export default function CartPage() {
+  const router = useRouter();
   const [cart, setCart] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -54,6 +56,7 @@ export default function CartPage() {
       return;
     }
     setCart(body);
+    router.refresh(); // keeps the header cart badge in step
   }
 
   const shell = (children) => (

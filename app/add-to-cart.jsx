@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useToast } from "./toast";
 
 // The catalog is server-rendered; only the stepper and the add call need the browser. A stale
 // price is impossible because the request carries a product id and a quantity, never money.
-export default function AddToCart({ productId, name, max, available, role }) {
+export default function AddToCart({ productId, name, max, available, role, large = false }) {
+  const router = useRouter();
+  const { push } = useToast();
   const [qty, setQty] = useState(1);
   const [state, setState] = useState("idle");
   const [error, setError] = useState("");
@@ -12,7 +16,7 @@ export default function AddToCart({ productId, name, max, available, role }) {
   if (!role) {
     return (
       <div className="add">
-        <a className="add-link" href="/login">
+        <a className="btn btn-primary add-signin" href="/login">
           Sign in to add <span aria-hidden="true">→</span>
         </a>
       </div>
@@ -25,7 +29,7 @@ export default function AddToCart({ productId, name, max, available, role }) {
     return (
       <div className="add">
         <button className="btn btn-secondary" type="button" disabled>
-          Unavailable
+          Sold out
         </button>
       </div>
     );
@@ -55,23 +59,14 @@ export default function AddToCart({ productId, name, max, available, role }) {
       return;
     }
     setState("added");
-  }
-
-  if (state === "added") {
-    return (
-      <div className="add">
-        <p className="add-note" role="status">
-          Added to cart.
-        </p>
-        <a className="btn btn-secondary" href="/cart">
-          View cart
-        </a>
-      </div>
-    );
+    push({ message: `${qty} × ${name} added to your cart`, href: "/cart", label: "View cart" });
+    router.refresh(); // the header badge is server-rendered; this re-reads the cart count
+    setQty(1);
+    setTimeout(() => setState("idle"), 1800);
   }
 
   return (
-    <div className="add">
+    <div className={large ? "add add-large" : "add"}>
       <div className="stepper" role="group" aria-label={`${name} quantity`}>
         <button
           type="button"
@@ -91,8 +86,13 @@ export default function AddToCart({ productId, name, max, available, role }) {
           +
         </button>
       </div>
-      <button className="btn btn-primary" type="button" onClick={add} disabled={state === "busy"}>
-        {state === "busy" ? "Adding…" : "Add to cart"}
+      <button
+        className={state === "added" ? "btn btn-primary is-added" : "btn btn-primary"}
+        type="button"
+        onClick={add}
+        disabled={state === "busy"}
+      >
+        {state === "busy" ? "Adding…" : state === "added" ? "✓ Added" : "Add to cart"}
       </button>
       {error && (
         <p className="add-error" role="alert">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "../staff.css";
 import Brand from "../brand";
 import SignOut from "../sign-out";
 import StaffNav from "./staff-nav";
